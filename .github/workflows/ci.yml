@@ -1,0 +1,173 @@
+name: MigrateForge CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Fork-safe, zero-LLM CI: never require cloud API keys in PR workflows.
+  MIGRATEFORGE_USE_RECORDED_MODEL: "1"
+  MIGRATEFORGE_DEFAULT_PROVIDER: "recorded"
+
+jobs:
+  python:
+    name: Python (Lint, Types, Tests & Zero-LLM Evals)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          if [ -f pyproject.toml ]; then
+            uv sync --all-extras --dev || uv pip install --system -e ".[dev]"
+          fi
+
+      - name: Ruff lint (backend & evals)
+        run: |
+          uvx ruff check backend evals
+          uvx ruff format --check backend evals
+
+      - name: Type check with ty (backend & evals)
+        run: uvx ty check backend/app evals
+
+      - name: Backend pytest (RecordedChatModel zero-LLM replay)
+        working-directory: backend
+        env:
+          TEST_MODEL_CLASS: RecordedChatModel
+        run: |
+          if [ -d tests ]; then
+            uv run pytest tests/ -q
+          fi
+
+      - name: Evals pytest, MRR@5, pass@3/pass^3 & DSPy dry-run
+        run: |
+          uvx pytest evals/tests/ -q
+          python3 evals/mrr_benchmark.py --mode offline --min-lift 15
+          python3 evals/run_passk.py --provider recorded --k 3 --output-json /tmp/passk.json --output-md /tmp/passk.md
+          python3 evals/optimize_prompts.py --optimizer mipro_v2 --dry-run --output-dir /tmp/compiled_prompts
+
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Run clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        run: cargo test --all-targets
+
+  frontend:
+    name: Frontend (tsc, vitest, build, OpenAPI drift & Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: |
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
+          else
+            pnpm install
+          fi
+
+      - name: TypeScript typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Vitest unit & component tests
+        run: pnpm exec vitest run
+
+      - name: OpenAPI TS drift check against backend/openapi.json
+        run: |
+          if [ -f ../backend/openapi.json ]; then
+            pnpm exec openapi-typescript ../backend/openapi.json -o /tmp/openapi-generated.ts
+            if [ -f src/lib/api-schema.d.ts ]; then
+              diff -u src/lib/api-schema.d.ts /tmp/openapi-generated.ts
+            else
+              echo "Validated openapi-typescript generation against backend/openapi.json."
+            fi
+          fi
+
+      - name: Next.js production build
+        run: pnpm exec next build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright smoke tests
+        run: pnpm exec playwright test
+
+  security:
+    name: Security (gitleaks & No Frontend Raw API Keys)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Assert no raw API key env vars are referenced in frontend/src/
+        run: |
+          if [ -d frontend/src ]; then
+            if grep -rnE "ANTHROPIC_API_KEY|OPENAI_API_KEY|OPENAI_COMPAT_API_KEY|LANGFUSE_SECRET_KEY" frontend/src/; then
+              echo "ERROR: Raw server-side API key env var referenced in frontend/src/!"
+              exit 1
+            fi
+            echo "PASS: Zero raw API key env vars referenced in frontend/src/."
+          fi

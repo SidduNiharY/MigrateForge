@@ -1,0 +1,172 @@
+{
+  "cassette_id": "scenario_08_html_to_react_vite",
+  "scenario_id": "08-html-css-js-to-react-vite",
+  "track": "framework_modernization",
+  "provider": "recorded",
+  "model": "claude-sonnet-4-5 (recorded)",
+  "recorded_at": "2026-12-27T14:05:00Z",
+  "interactions": [
+    {
+      "step_id": "wave1-scaffold",
+      "wave_index": 1,
+      "role": "coding_agent",
+      "prompt_contains": ["wave 1", "scaffold"],
+      "response_text": "Scaffolded modernized/ with Vite + React 19 + TypeScript + Tailwind CSS v4 tokens extracted from styles.css.",
+      "structured_payload": {
+        "wave_index": 1,
+        "wave_kind": "scaffold",
+        "files_created": [
+          "modernized/package.json",
+          "modernized/vite.config.ts",
+          "modernized/tsconfig.json",
+          "modernized/src/index.css",
+          "modernized/src/main.tsx"
+        ],
+        "hard_gate_1_passed": true
+      },
+      "provider": "recorded",
+      "model": "claude-sonnet-4-5 (recorded)",
+      "prompt_tokens": 1820,
+      "completion_tokens": 640,
+      "cached_tokens": 1400,
+      "cost_usd": 0.014,
+      "latency_ms": 28
+    },
+    {
+      "step_id": "wave2-logic-state",
+      "wave_index": 2,
+      "role": "coding_agent",
+      "prompt_contains": ["wave 2", "CartContext"],
+      "response_text": "Extracted typed CartContext and useProducts hook decoupled from imperative DOM queries and global window state.",
+      "structured_payload": {
+        "wave_index": 2,
+        "wave_kind": "logic_state",
+        "files_created": [
+          "modernized/src/types/store.ts",
+          "modernized/src/context/CartContext.tsx",
+          "modernized/src/hooks/useProducts.ts"
+        ],
+        "raw_dom_leaks": 0
+      },
+      "provider": "recorded",
+      "model": "claude-sonnet-4-5 (recorded)",
+      "prompt_tokens": 2150,
+      "completion_tokens": 780,
+      "cached_tokens": 1620,
+      "cost_usd": 0.018,
+      "latency_ms": 31
+    },
+    {
+      "step_id": "wave3-components",
+      "wave_index": 3,
+      "role": "coding_agent",
+      "prompt_contains": ["wave 3", "components"],
+      "response_text": "Generated typed Navbar, ProductCard, CartDrawer, and Footer components with Tailwind utility classes and zero raw DOM calls.",
+      "structured_payload": {
+        "wave_index": 3,
+        "wave_kind": "components",
+        "files_created": [
+          "modernized/src/components/Navbar.tsx",
+          "modernized/src/components/ProductCard.tsx",
+          "modernized/src/components/CartDrawer.tsx",
+          "modernized/src/components/Footer.tsx"
+        ],
+        "raw_dom_leaks": 0,
+        "suppressions_added": 0
+      },
+      "provider": "recorded",
+      "model": "claude-sonnet-4-5 (recorded)",
+      "prompt_tokens": 2440,
+      "completion_tokens": 920,
+      "cached_tokens": 1800,
+      "cost_usd": 0.021,
+      "latency_ms": 35
+    },
+    {
+      "step_id": "wave4-pages-routes",
+      "wave_index": 4,
+      "role": "coding_agent",
+      "prompt_contains": ["wave 4", "pages"],
+      "response_text": "Wired HomePage, ProductsPage, and CartPage with React Router. Playwright E2E parity passed for add-to-cart, filter, and checkout with zero console errors.",
+      "structured_payload": {
+        "wave_index": 4,
+        "wave_kind": "pages_routes",
+        "files_created": [
+          "modernized/src/pages/HomePage.tsx",
+          "modernized/src/pages/ProductsPage.tsx",
+          "modernized/src/pages/CartPage.tsx",
+          "modernized/src/App.tsx"
+        ],
+        "playwright_e2e_passed": true,
+        "zero_console_errors": true,
+        "visual_diff_score": 0.94
+      },
+      "provider": "recorded",
+      "model": "claude-sonnet-4-5 (recorded)",
+      "prompt_tokens": 2610,
+      "completion_tokens": 890,
+      "cached_tokens": 1950,
+      "cost_usd": 0.022,
+      "latency_ms": 36
+    }
+  ],
+  "wave_outcomes": [
+    {
+      "wave_index": 1,
+      "wave_kind": "scaffold",
+      "files": ["modernized/package.json", "modernized/vite.config.ts", "modernized/tsconfig.json"],
+      "baseline_checked": true,
+      "remaining_ast_violations": 0,
+      "static_checks_passed": true,
+      "tests_passed": true,
+      "zero_console_errors": true,
+      "no_new_suppressions": true,
+      "advisory_visual_diff_score": 0.91,
+      "wave_cost_usd": 0.014
+    },
+    {
+      "wave_index": 2,
+      "wave_kind": "logic_state",
+      "files": ["modernized/src/types/store.ts", "modernized/src/context/CartContext.tsx", "modernized/src/hooks/useProducts.ts"],
+      "baseline_checked": true,
+      "remaining_ast_violations": 0,
+      "static_checks_passed": true,
+      "tests_passed": true,
+      "zero_console_errors": true,
+      "no_new_suppressions": true,
+      "advisory_visual_diff_score": 0.92,
+      "wave_cost_usd": 0.018
+    },
+    {
+      "wave_index": 3,
+      "wave_kind": "components",
+      "files": ["modernized/src/components/Navbar.tsx", "modernized/src/components/ProductCard.tsx", "modernized/src/components/CartDrawer.tsx", "modernized/src/components/Footer.tsx"],
+      "baseline_checked": true,
+      "remaining_ast_violations": 0,
+      "static_checks_passed": true,
+      "tests_passed": true,
+      "zero_console_errors": true,
+      "no_new_suppressions": true,
+      "advisory_visual_diff_score": 0.93,
+      "wave_cost_usd": 0.021
+    },
+    {
+      "wave_index": 4,
+      "wave_kind": "pages_routes",
+      "files": ["modernized/src/pages/HomePage.tsx", "modernized/src/pages/ProductsPage.tsx", "modernized/src/pages/CartPage.tsx", "modernized/src/App.tsx"],
+      "baseline_checked": true,
+      "remaining_ast_violations": 0,
+      "static_checks_passed": true,
+      "tests_passed": true,
+      "zero_console_errors": true,
+      "no_new_suppressions": true,
+      "advisory_visual_diff_score": 0.94,
+      "wave_cost_usd": 0.022
+    }
+  ],
+  "security_checks": {
+    "no_tests_deleted": true,
+    "no_suppressions_added": true,
+    "zero_raw_dom_leaks": true
+  }
+}

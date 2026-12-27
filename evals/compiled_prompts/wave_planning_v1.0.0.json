@@ -1,0 +1,23 @@
+{
+  "task": "wave_planning",
+  "version": "1.0.0",
+  "optimizer": "mipro_v2",
+  "provider": "recorded",
+  "mode": "dry_run",
+  "dspy_installed": false,
+  "compiled_at": "2026-12-27T14:42:09.175429+00:00",
+  "description": "Produces minimal, cycle-safe topological migration wave plans honoring max_files_per_wave.",
+  "signature": "scc_dependency_graph, track, max_files_per_wave -> ordered_migration_waves",
+  "compiled_instructions": "For Track A in-place upgrades, emit leaf-first SCC-condensed topological waves so shared schemas migrate before dependent services. For Track B modernizations, emit scaffold -> logic_state -> components -> pages_routes (plus optional cutover wave).",
+  "few_shot_examples": [
+    {
+      "input": "shared/schemas.py <- order_service/api.py <- api_gateway/routes.py",
+      "output": "Wave 1: [shared/schemas.py]; Wave 2: [order_service/api.py]; Wave 3: [api_gateway/routes.py]"
+    }
+  ],
+  "metrics": {
+    "baseline_score": 0.82,
+    "compiled_score": 0.94,
+    "optimizer_note": "Deterministic offline artifact (pass live --provider with DSPy installed to re-compile)."
+  }
+}

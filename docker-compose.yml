@@ -1,0 +1,243 @@
+name: migrateforge
+
+services:
+  # ============================================================================
+  # Data & State Layer
+  # ============================================================================
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: migrateforge-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-migrateforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-migrateforge}
+      POSTGRES_DB: ${POSTGRES_DB:-migrateforge}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-migrateforge} -d ${POSTGRES_DB:-migrateforge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: migrateforge-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  falkordb:
+    image: falkordb/falkordb:latest
+    container_name: migrateforge-falkordb
+    ports:
+      - "${FALKORDB_PORT:-6380}:6379"
+    volumes:
+      - falkordb_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ============================================================================
+  # Polyglot MCP Services
+  # ============================================================================
+  rust-mcp:
+    build:
+      context: ./rust
+      dockerfile: Dockerfile
+    container_name: migrateforge-rust-mcp
+    environment:
+      RUST_LOG: info
+      MCP_BIND_ADDR: 0.0.0.0:8081
+    ports:
+      - "${RUST_MCP_PORT:-8081}:8081"
+    volumes:
+      - ./demo_env:/app/demo_env:ro
+      - migrateforge_workspaces:/app/workspaces
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  knowledge-mcp:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: migrateforge-knowledge-mcp
+    command: ["uvicorn", "app.retrieval.knowledge_mcp:app", "--host", "0.0.0.0", "--port", "8082"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-migrateforge}:${POSTGRES_PASSWORD:-migrateforge}@postgres:5432/${POSTGRES_DB:-migrateforge}
+      FALKORDB_URL: redis://falkordb:6379
+      REDIS_URL: redis://redis:6379/0
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-768}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${KNOWLEDGE_MCP_PORT:-8082}:8082"
+    volumes:
+      - ./demo_env/knowledge_base:/app/demo_env/knowledge_base:ro
+      - ./skills:/app/skills:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      falkordb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/healthz')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ============================================================================
+  # Backend API (FastAPI + LangGraph v1 + Multi-Provider Router)
+  # ============================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: migrateforge-backend
+    environment:
+      MIGRATEFORGE_ENV: ${MIGRATEFORGE_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MIGRATEFORGE_SECRET_KEY: ${MIGRATEFORGE_SECRET_KEY:-dev-only-change-me-in-production}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-migrateforge}:${POSTGRES_PASSWORD:-migrateforge}@postgres:5432/${POSTGRES_DB:-migrateforge}
+      POSTGRES_SYNC_URL: postgresql://${POSTGRES_USER:-migrateforge}:${POSTGRES_PASSWORD:-migrateforge}@postgres:5432/${POSTGRES_DB:-migrateforge}
+      REDIS_URL: redis://redis:6379/0
+      FALKORDB_URL: redis://falkordb:6379
+      RUST_MCP_URL: http://rust-mcp:8081/mcp
+      KNOWLEDGE_MCP_URL: http://knowledge-mcp:8082/mcp
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_PROFILE: ${OLLAMA_PROFILE:-standard}
+      OLLAMA_FAST_MODEL: ${OLLAMA_FAST_MODEL:-qwen2.5:7b}
+      OLLAMA_CODING_MODEL: ${OLLAMA_CODING_MODEL:-qwen2.5-coder:14b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-768}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+      PRESIDIO_ENABLED: ${PRESIDIO_ENABLED:-true}
+      DEFAULT_MAX_RUN_BUDGET_USD: ${DEFAULT_MAX_RUN_BUDGET_USD:-5.00}
+      SANDBOX_MODE: ${SANDBOX_MODE:-docker}
+      SANDBOX_PY312_IMAGE: ${SANDBOX_PY312_IMAGE:-migrateforge-sandbox:py312}
+      SANDBOX_NODE22_PW_IMAGE: ${SANDBOX_NODE22_PW_IMAGE:-migrateforge-sandbox:node22-pw}
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      DEMO_ENV_DIR: /app/demo_env
+      WORKSPACE_ROOT: /app/workspaces
+      ARTIFACTS_ROOT: /app/artifacts
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./demo_env:/app/demo_env:ro
+      - ./skills:/app/skills:ro
+      - migrateforge_workspaces:/app/workspaces
+      - migrateforge_artifacts:/app/artifacts
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      falkordb:
+        condition: service_healthy
+      rust-mcp:
+        condition: service_healthy
+      knowledge-mcp:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ============================================================================
+  # Migration War-Room UI (Next.js App Router)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: migrateforge-frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # ============================================================================
+  # Observability — Langfuse v4 + ClickHouse
+  # ============================================================================
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.12-alpine
+    container_name: migrateforge-clickhouse
+    profiles: ["observability"]
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+    expose:
+      - "8123"
+      - "9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  langfuse-web:
+    image: langfuse/langfuse:3
+    container_name: migrateforge-langfuse
+    profiles: ["observability"]
+    ports:
+      - "${LANGFUSE_PORT:-3001}:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-migrateforge}:${POSTGRES_PASSWORD:-migrateforge}@postgres:5432/langfuse
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-dev-langfuse-nextauth-secret-change-me}
+      NEXTAUTH_URL: http://localhost:${LANGFUSE_PORT:-3001}
+      SALT: ${LANGFUSE_SALT:-dev-langfuse-salt-change-me}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      TELEMETRY_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  falkordb_data:
+  clickhouse_data:
+  migrateforge_workspaces:
+  migrateforge_artifacts:

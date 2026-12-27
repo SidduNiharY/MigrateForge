@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rust-ast",
+    "title": "Rust tree-sitter & AST Tooling",
+    "level": "advanced",
+    "duration": "6h",
+    "summary": "Build deterministic polyglot AST scanners and wave planners."
+  },
+  {
+    "id": "pydantic-v2",
+    "title": "Migrating Services to Pydantic V2",
+    "level": "intermediate",
+    "duration": "4h",
+    "summary": "Upgrade validators, ConfigDict, and JSON schema contracts."
+  },
+  {
+    "id": "nextjs-app",
+    "title": "Next.js App Router Foundations",
+    "level": "beginner",
+    "duration": "5h",
+    "summary": "Server Components, dynamic routes, and CSS Modules."
+  }
+]

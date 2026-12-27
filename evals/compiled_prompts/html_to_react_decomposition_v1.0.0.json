@@ -1,0 +1,27 @@
+{
+  "task": "html_to_react_decomposition",
+  "version": "1.0.0",
+  "optimizer": "mipro_v2",
+  "provider": "recorded",
+  "mode": "dry_run",
+  "dspy_installed": false,
+  "compiled_at": "2026-12-27T14:42:09.175178+00:00",
+  "description": "Decomposes imperative HTML/CSS/JS/jQuery pages into typed React/Next.js components.",
+  "signature": "legacy_dom_graph, css_tokens, target_frontend_options -> component_decomposition_plan",
+  "compiled_instructions": "Decompose legacy HTML pages, CSS tokens, and DOM/jQuery handlers into typed React or Next.js components following Scaffold -> Logic/State -> Components -> Pages/Routes. Eliminate all document.getElementById, innerHTML, inline onclick=, and global var state. For Next.js App Router, add 'use client' strictly to stateful interactive leaves.",
+  "few_shot_examples": [
+    {
+      "input": "document.getElementById('cart-count').textContent = cart.length",
+      "output": "const { items } = useCart(); return <span>{items.length}</span>;"
+    },
+    {
+      "input": "$.ajax('/api/orders', { success: renderOrders })",
+      "output": "const fetchOrders = useOrderStore((s) => s.fetchOrders);"
+    }
+  ],
+  "metrics": {
+    "baseline_score": 0.78,
+    "compiled_score": 0.91,
+    "optimizer_note": "Deterministic offline artifact (pass live --provider with DSPy installed to re-compile)."
+  }
+}

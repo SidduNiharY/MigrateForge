@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeMart — Cart</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">ForgeMart</a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart (<span id="cart-count" data-testid="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Your Cart</h1>
+    <div id="cart-items" data-testid="cart-items"></div>
+    <div class="cart-summary">
+      <p>Total: <strong id="cart-total" data-testid="cart-total">$0.00</strong></p>
+      <button id="checkout-btn" class="btn-primary" data-testid="checkout-btn">Checkout</button>
+    </div>
+    <p id="checkout-message" data-testid="checkout-message"></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 ForgeMart Demo</p>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

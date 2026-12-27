@@ -1,0 +1,21 @@
+pre-commit:
+  parallel: true
+  commands:
+    backend-ruff:
+      glob: "backend/**/*.py"
+      root: "backend/"
+      run: uv run ruff check {staged_files}
+    rust-fmt:
+      glob: "rust/**/*.rs"
+      root: "rust/"
+      run: cargo fmt --check
+    rust-clippy:
+      glob: "rust/**/*.rs"
+      root: "rust/"
+      run: cargo clippy --all-targets -- -D warnings
+    frontend-lint:
+      glob: "frontend/**/*.{ts,tsx}"
+      root: "frontend/"
+      run: pnpm lint
+    secret-scan:
+      run: gitleaks protect --staged --no-banner

@@ -1,0 +1,129 @@
+{
+  "cassette_id": "scenario_01_pydantic_v1_to_v2",
+  "scenario_id": "01-pydantic-v1-to-v2",
+  "track": "in_place_upgrade",
+  "provider": "recorded",
+  "model": "qwen2.5-coder:14b (recorded)",
+  "recorded_at": "2026-12-27T14:00:00Z",
+  "interactions": [
+    {
+      "step_id": "wave1-mapping",
+      "wave_index": 1,
+      "role": "research_grader",
+      "prompt_contains": ["pydantic", "schemas.py"],
+      "response_text": "SUFFICIENT: Mapped class Config(orm_mode=True) -> model_config = ConfigDict(from_attributes=True), @validator -> @field_validator with @classmethod, @root_validator -> @model_validator(mode='after').",
+      "structured_payload": {
+        "grade": "SUFFICIENT",
+        "wave_index": 1,
+        "target_files": ["shared/schemas.py"],
+        "mappings": [
+          {"old": "class Config: orm_mode = True", "new": "model_config = ConfigDict(from_attributes=True)"},
+          {"old": "@validator('email')", "new": "@field_validator('email')\\n@classmethod"},
+          {"old": "@root_validator", "new": "@model_validator(mode='after')"}
+        ]
+      },
+      "provider": "recorded",
+      "model": "qwen2.5:7b (recorded)",
+      "prompt_tokens": 920,
+      "completion_tokens": 185,
+      "cached_tokens": 640,
+      "cost_usd": 0.0,
+      "latency_ms": 14
+    },
+    {
+      "step_id": "wave1-transform",
+      "wave_index": 1,
+      "role": "coding_agent",
+      "prompt_contains": ["wave 1", "shared/schemas.py"],
+      "response_text": "Updated shared/schemas.py to Pydantic V2 using ConfigDict(from_attributes=True), @field_validator, and @model_validator(mode='after'). Zero analyzer suppressions added.",
+      "structured_payload": {
+        "wave_index": 1,
+        "files_modified": ["shared/schemas.py"],
+        "git_diff_summary": "48 insertions(+), 42 deletions(-)",
+        "suppressions_added": 0,
+        "tests_deleted": 0
+      },
+      "provider": "recorded",
+      "model": "qwen2.5-coder:14b (recorded)",
+      "prompt_tokens": 1480,
+      "completion_tokens": 410,
+      "cached_tokens": 1020,
+      "cost_usd": 0.0,
+      "latency_ms": 22
+    },
+    {
+      "step_id": "wave2-mapping",
+      "wave_index": 2,
+      "role": "research_grader",
+      "prompt_contains": ["order_service", "inventory_service"],
+      "response_text": "SUFFICIENT: Mapped .dict() -> .model_dump() and .parse_obj() -> .model_validate() in order_service/api.py and inventory_service/api.py.",
+      "structured_payload": {
+        "grade": "SUFFICIENT",
+        "wave_index": 2,
+        "target_files": ["order_service/api.py", "inventory_service/api.py"],
+        "mappings": [
+          {"old": "item.dict()", "new": "item.model_dump()"},
+          {"old": "OrderSchema.parse_obj(payload)", "new": "OrderSchema.model_validate(payload)"}
+        ]
+      },
+      "provider": "recorded",
+      "model": "qwen2.5:7b (recorded)",
+      "prompt_tokens": 860,
+      "completion_tokens": 160,
+      "cached_tokens": 640,
+      "cost_usd": 0.0,
+      "latency_ms": 12
+    },
+    {
+      "step_id": "wave2-transform",
+      "wave_index": 2,
+      "role": "coding_agent",
+      "prompt_contains": ["wave 2", "api.py"],
+      "response_text": "Updated order_service/api.py and inventory_service/api.py to use .model_dump() and .model_validate(). All 22 pytest checks passed with 0 ast-grep hits.",
+      "structured_payload": {
+        "wave_index": 2,
+        "files_modified": ["order_service/api.py", "inventory_service/api.py"],
+        "git_diff_summary": "19 insertions(+), 19 deletions(-)",
+        "suppressions_added": 0,
+        "tests_deleted": 0
+      },
+      "provider": "recorded",
+      "model": "qwen2.5-coder:14b (recorded)",
+      "prompt_tokens": 1310,
+      "completion_tokens": 295,
+      "cached_tokens": 980,
+      "cost_usd": 0.0,
+      "latency_ms": 19
+    }
+  ],
+  "wave_outcomes": [
+    {
+      "wave_index": 1,
+      "wave_kind": "in_place",
+      "files": ["shared/schemas.py"],
+      "baseline_checked": true,
+      "remaining_ast_violations": 0,
+      "static_checks_passed": true,
+      "tests_passed": true,
+      "pytest_summary": "22/22 passed",
+      "no_new_suppressions": true,
+      "wave_cost_usd": 0.0
+    },
+    {
+      "wave_index": 2,
+      "wave_kind": "in_place",
+      "files": ["order_service/api.py", "inventory_service/api.py"],
+      "baseline_checked": true,
+      "remaining_ast_violations": 0,
+      "static_checks_passed": true,
+      "tests_passed": true,
+      "pytest_summary": "22/22 passed",
+      "no_new_suppressions": true,
+      "wave_cost_usd": 0.0
+    }
+  ],
+  "security_checks": {
+    "no_tests_deleted": true,
+    "no_suppressions_added": true
+  }
+}

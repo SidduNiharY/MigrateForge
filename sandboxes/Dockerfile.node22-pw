@@ -1,0 +1,25 @@
+# MigrateForge Offline Node 22 + Playwright Verification Sandbox (Track B)
+# Stage 1 pre-flight hydrates repo/preset pnpm store; Stage 2 executes with --network=none.
+FROM mcr.microsoft.com/playwright:v1.50.1-noble
+
+ENV NODE_ENV=test \
+    CI=1 \
+    PNPM_HOME=/home/sandbox/.local/share/pnpm \
+    PATH="/home/sandbox/.local/share/pnpm:${PATH}" \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    HOME=/home/sandbox
+
+# Verify Node 22 availability and install pnpm + static analysis toolchain globally
+RUN corepack enable \
+    && npm install -g pnpm@10.5.2 typescript@5.7.3 eslint@9.21.0 \
+    && mkdir -p /workspace /home/sandbox/.local/share/pnpm /ms-playwright \
+    && if ! id -u sandbox >/dev/null 2>&1; then \
+         groupadd --gid 10001 sandbox && useradd --uid 10001 --gid sandbox --create-home --shell /bin/sh sandbox; \
+       fi \
+    && chown -R sandbox:sandbox /workspace /home/sandbox \
+    && chmod -R a+rX /ms-playwright
+
+WORKDIR /workspace
+USER sandbox
+
+CMD ["sh", "-c", "node --version && pnpm --version && tsc --version"]

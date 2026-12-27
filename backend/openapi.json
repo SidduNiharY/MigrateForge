@@ -1,0 +1,3161 @@
+{
+  "components": {
+    "schemas": {
+      "A2ATaskCreateRequest": {
+        "description": "Request payload for POST /api/a2a/tasks.",
+        "properties": {
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "migration": {
+            "$ref": "#/components/schemas/MigrationCreateRequest"
+          },
+          "skill_id": {
+            "default": "run-wave-migration",
+            "title": "Skill Id",
+            "type": "string"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          }
+        },
+        "required": [
+          "migration"
+        ],
+        "title": "A2ATaskCreateRequest",
+        "type": "object"
+      },
+      "A2ATaskResponse": {
+        "description": "Response payload for POST /api/a2a/tasks and GET /api/a2a/tasks/{task_id}.",
+        "properties": {
+          "artifacts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "migration_id": {
+            "title": "Migration Id",
+            "type": "string"
+          },
+          "skill_id": {
+            "title": "Skill Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/A2ATaskStatus"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "skill_id",
+          "migration_id",
+          "status"
+        ],
+        "title": "A2ATaskResponse",
+        "type": "object"
+      },
+      "A2ATaskStatus": {
+        "description": "Current lifecycle status of an A2A task.",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "state": {
+            "enum": [
+              "submitted",
+              "working",
+              "input-required",
+              "completed",
+              "canceled",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "A2ATaskStatus",
+        "type": "object"
+      },
+      "AgentCapabilities": {
+        "description": "Protocol capabilities supported by MigrateForge A2A endpoint.",
+        "properties": {
+          "hitl_interrupts": {
+            "default": true,
+            "title": "Hitl Interrupts",
+            "type": "boolean"
+          },
+          "push_notifications": {
+            "default": false,
+            "title": "Push Notifications",
+            "type": "boolean"
+          },
+          "state_transition_history": {
+            "default": true,
+            "title": "State Transition History",
+            "type": "boolean"
+          },
+          "streaming": {
+            "default": true,
+            "title": "Streaming",
+            "type": "boolean"
+          }
+        },
+        "title": "AgentCapabilities",
+        "type": "object"
+      },
+      "AgentCard": {
+        "description": "A2A AgentCard published at GET /.well-known/agent-card.json.",
+        "properties": {
+          "authentication": {
+            "additionalProperties": true,
+            "title": "Authentication",
+            "type": "object"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/AgentCapabilities"
+          },
+          "description": {
+            "default": "Autonomous Multi-Track Codebase Migration Studio supporting dependency-ordered Python in-place upgrades, Vanilla HTML/CSS/JS & jQuery -> React/Next.js modernizations, and custom migrations with per-wave HITL verification.",
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "default": "MigrateForge",
+            "title": "Name",
+            "type": "string"
+          },
+          "protocol_version": {
+            "default": "0.2",
+            "title": "Protocol Version",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/AgentSkill"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "url": {
+            "default": "http://localhost:8000",
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "default": "0.1.0",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "title": "AgentCard",
+        "type": "object"
+      },
+      "AgentSkill": {
+        "description": "Single discoverable skill advertised on /.well-known/agent-card.json.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Input Modes",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Output Modes",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "AgentSkill",
+        "type": "object"
+      },
+      "Body_upload_custom_doc_api_docs_upload_post": {
+        "properties": {
+          "clearance": {
+            "anyOf": [
+              {
+                "enum": [
+                  "public",
+                  "internal",
+                  "restricted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clearance"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "framework": {
+            "default": "custom",
+            "title": "Framework",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "track": {
+            "default": "custom",
+            "enum": [
+              "in_place_upgrade",
+              "framework_modernization",
+              "custom"
+            ],
+            "title": "Track",
+            "type": "string"
+          }
+        },
+        "title": "Body_upload_custom_doc_api_docs_upload_post",
+        "type": "object"
+      },
+      "CostEntrySummary": {
+        "description": "Per-wave or per-call USD cost record.",
+        "properties": {
+          "cached_tokens": {
+            "default": 0,
+            "title": "Cached Tokens",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "default": 0.0,
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "fallback_applied": {
+            "default": false,
+            "title": "Fallback Applied",
+            "type": "boolean"
+          },
+          "input_tokens": {
+            "default": 0,
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "output_tokens": {
+            "default": 0,
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "provider": {
+            "enum": [
+              "ollama",
+              "anthropic",
+              "openai",
+              "openai_compatible"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "fast",
+              "coding"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "wave_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wave Index"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "tier"
+        ],
+        "title": "CostEntrySummary",
+        "type": "object"
+      },
+      "CustomDocUploadResponse": {
+        "description": "Result of uploading and indexing a custom migration guide.",
+        "properties": {
+          "chunks_indexed": {
+            "title": "Chunks Indexed",
+            "type": "integer"
+          },
+          "clearance": {
+            "enum": [
+              "public",
+              "internal",
+              "restricted"
+            ],
+            "title": "Clearance",
+            "type": "string"
+          },
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "embeddings_dimensions": {
+            "default": 768,
+            "title": "Embeddings Dimensions",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_id",
+          "title",
+          "chunks_indexed",
+          "clearance",
+          "tenant_id"
+        ],
+        "title": "CustomDocUploadResponse",
+        "type": "object"
+      },
+      "DependencyWave": {
+        "description": "Single SCC-condensed or domain-sharded topological wave in the migration DAG.",
+        "properties": {
+          "depends_on_waves": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Depends On Waves",
+            "type": "array"
+          },
+          "deprecation_hits": {
+            "items": {
+              "$ref": "#/components/schemas/DeprecationHit"
+            },
+            "title": "Deprecation Hits",
+            "type": "array"
+          },
+          "domain_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Feature-domain identifier for large-repo sub-wave sharding (e.g. checkout, catalog).",
+            "title": "Domain Id"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "is_milestone": {
+            "default": false,
+            "description": "True when this wave closes a major stage/domain milestone (used in per_milestone HITL mode).",
+            "title": "Is Milestone",
+            "type": "boolean"
+          },
+          "parallel_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parallel execution lane id shared by independent sub-waves.",
+            "title": "Parallel Group"
+          },
+          "scc_groups": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Scc Groups",
+            "type": "array"
+          },
+          "scoped_routes": {
+            "description": "Subset of web routes verified by Playwright during non-milestone Track B sub-waves.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Scoped Routes",
+            "type": "array"
+          },
+          "status": {
+            "default": "pending",
+            "enum": [
+              "pending",
+              "migrating",
+              "verified",
+              "awaiting_hitl",
+              "approved",
+              "revised",
+              "rejected",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "wave_index": {
+            "minimum": 1.0,
+            "title": "Wave Index",
+            "type": "integer"
+          },
+          "wave_kind": {
+            "enum": [
+              "in_place",
+              "scaffold",
+              "logic_state",
+              "components",
+              "pages_routes",
+              "cutover"
+            ],
+            "title": "Wave Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wave_index",
+          "wave_kind"
+        ],
+        "title": "DependencyWave",
+        "type": "object"
+      },
+      "DeprecationHit": {
+        "description": "Exact AST location of a deprecated Python construct or legacy Web/DOM anti-pattern.",
+        "properties": {
+          "file_path": {
+            "title": "File Path",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "html",
+              "css",
+              "js",
+              "ts",
+              "tsx"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "line_end": {
+            "minimum": 1.0,
+            "title": "Line End",
+            "type": "integer"
+          },
+          "line_start": {
+            "minimum": 1.0,
+            "title": "Line Start",
+            "type": "integer"
+          },
+          "matched_snippet": {
+            "title": "Matched Snippet",
+            "type": "string"
+          },
+          "replacement_hint": {
+            "title": "Replacement Hint",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "symbol_fqn": {
+            "title": "Symbol Fqn",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path",
+          "language",
+          "symbol_fqn",
+          "line_start",
+          "line_end",
+          "rule_id",
+          "matched_snippet",
+          "replacement_hint"
+        ],
+        "title": "DeprecationHit",
+        "type": "object"
+      },
+      "EffectiveProviderInfo": {
+        "description": "Effective resolved providers after clearance & privacy policy evaluation.",
+        "properties": {
+          "coding_model": {
+            "title": "Coding Model",
+            "type": "string"
+          },
+          "coding_provider": {
+            "enum": [
+              "ollama",
+              "anthropic",
+              "openai",
+              "openai_compatible"
+            ],
+            "title": "Coding Provider",
+            "type": "string"
+          },
+          "fallback_applied": {
+            "default": false,
+            "title": "Fallback Applied",
+            "type": "boolean"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "fast_model": {
+            "title": "Fast Model",
+            "type": "string"
+          },
+          "fast_provider": {
+            "enum": [
+              "ollama",
+              "anthropic",
+              "openai",
+              "openai_compatible"
+            ],
+            "title": "Fast Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fast_provider",
+          "fast_model",
+          "coding_provider",
+          "coding_model"
+        ],
+        "title": "EffectiveProviderInfo",
+        "type": "object"
+      },
+      "FrontendTargetOptions": {
+        "description": "Toggleable architecture options for Track B Frontend Modernization.",
+        "properties": {
+          "framework": {
+            "default": "react_vite",
+            "enum": [
+              "react_vite",
+              "nextjs_app",
+              "nextjs_pages"
+            ],
+            "title": "Framework",
+            "type": "string"
+          },
+          "include_cutover_wave": {
+            "default": false,
+            "description": "When True, appends a final Cutover wave promoting output_dir.",
+            "title": "Include Cutover Wave",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "ts",
+            "enum": [
+              "ts",
+              "js"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "output_dir": {
+            "default": "modernized",
+            "description": "Side-by-side target directory created alongside legacy files.",
+            "minLength": 1,
+            "title": "Output Dir",
+            "type": "string"
+          },
+          "state_lib": {
+            "default": "context",
+            "enum": [
+              "context",
+              "zustand"
+            ],
+            "title": "State Lib",
+            "type": "string"
+          },
+          "strangler_fig_proxy": {
+            "default": false,
+            "description": "When True, generates Next.js rewrites or Vite proxy routing unmatched legacy paths during incremental rollout.",
+            "title": "Strangler Fig Proxy",
+            "type": "boolean"
+          },
+          "styling": {
+            "default": "tailwind",
+            "enum": [
+              "tailwind",
+              "css_modules",
+              "raw_css"
+            ],
+            "title": "Styling",
+            "type": "string"
+          }
+        },
+        "title": "FrontendTargetOptions",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MigrationBlueprintConfig": {
+        "description": "Track, preset, frontend options, scale controls, and custom instructions for a migration.",
+        "properties": {
+          "custom_instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Instructions"
+          },
+          "enable_parallel_domains": {
+            "default": false,
+            "description": "Execute independent domain sub-waves sharing a parallel_group concurrently.",
+            "title": "Enable Parallel Domains",
+            "type": "boolean"
+          },
+          "frontend_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrontendTargetOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hitl_mode": {
+            "default": "per_wave",
+            "description": "Pause for HITL approval on every wave or only on milestone/cutover waves.",
+            "enum": [
+              "per_wave",
+              "per_milestone"
+            ],
+            "title": "Hitl Mode",
+            "type": "string"
+          },
+          "max_parallel_domains": {
+            "default": 3,
+            "description": "Maximum concurrent domain sub-waves when enable_parallel_domains is True.",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Max Parallel Domains",
+            "type": "integer"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "pydantic-v1-to-v2",
+            "description": "Preset ruleset/blueprint id (e.g. pydantic-v1-to-v2, html-to-react-vite).",
+            "title": "Preset Id"
+          },
+          "track": {
+            "default": "in_place_upgrade",
+            "enum": [
+              "in_place_upgrade",
+              "framework_modernization",
+              "custom"
+            ],
+            "title": "Track",
+            "type": "string"
+          },
+          "uploaded_doc_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uploaded Doc Ids",
+            "type": "array"
+          }
+        },
+        "title": "MigrationBlueprintConfig",
+        "type": "object"
+      },
+      "MigrationCreateRequest": {
+        "description": "Request payload for POST /api/migrations.",
+        "properties": {
+          "blueprint": {
+            "$ref": "#/components/schemas/MigrationBlueprintConfig"
+          },
+          "max_files_per_wave": {
+            "default": 5,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Max Files Per Wave",
+            "type": "integer"
+          },
+          "migration_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional client-supplied id; auto-generated if omitted.",
+            "title": "Migration Id"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/ProviderRoutingConfig"
+          },
+          "strict_typecheck": {
+            "default": true,
+            "title": "Strict Typecheck",
+            "type": "boolean"
+          },
+          "target": {
+            "$ref": "#/components/schemas/TargetRepoSource"
+          }
+        },
+        "required": [
+          "target",
+          "blueprint"
+        ],
+        "title": "MigrationCreateRequest",
+        "type": "object"
+      },
+      "MigrationListResponse": {
+        "description": "List of migration runs visible to the current tenant & clearance.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationRunResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "migrations": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationRunResponse"
+            },
+            "title": "Migrations",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "MigrationListResponse",
+        "type": "object"
+      },
+      "MigrationRunResponse": {
+        "description": "Full state snapshot of a migration run for War-Room UI and CLI polling.",
+        "properties": {
+          "approved_waves": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Approved Waves",
+            "type": "array"
+          },
+          "clearance": {
+            "enum": [
+              "public",
+              "internal",
+              "restricted"
+            ],
+            "title": "Clearance",
+            "type": "string"
+          },
+          "cost_entries": {
+            "items": {
+              "$ref": "#/components/schemas/CostEntrySummary"
+            },
+            "title": "Cost Entries",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_wave_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Wave Index"
+          },
+          "detected_vendor_libs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Detected Vendor Libs",
+            "type": "array"
+          },
+          "effective_providers": {
+            "$ref": "#/components/schemas/EffectiveProviderInfo"
+          },
+          "migration_id": {
+            "title": "Migration Id",
+            "type": "string"
+          },
+          "pii_redactions_count": {
+            "default": 0,
+            "title": "Pii Redactions Count",
+            "type": "integer"
+          },
+          "prompt_injections_flagged": {
+            "default": 0,
+            "title": "Prompt Injections Flagged",
+            "type": "integer"
+          },
+          "shared_fragments": {
+            "items": {
+              "$ref": "#/components/schemas/SharedHtmlFragment"
+            },
+            "title": "Shared Fragments",
+            "type": "array"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/MigrationSpec"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "planning",
+              "running",
+              "awaiting_hitl",
+              "completed",
+              "aborted",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "total_cost_usd": {
+            "default": 0.0,
+            "title": "Total Cost Usd",
+            "type": "number"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "verifications": {
+            "items": {
+              "$ref": "#/components/schemas/WaveVerificationResult"
+            },
+            "title": "Verifications",
+            "type": "array"
+          },
+          "waves": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyWave"
+            },
+            "title": "Waves",
+            "type": "array"
+          }
+        },
+        "required": [
+          "migration_id",
+          "tenant_id",
+          "clearance",
+          "status",
+          "spec",
+          "effective_providers"
+        ],
+        "title": "MigrationRunResponse",
+        "type": "object"
+      },
+      "MigrationSpec": {
+        "description": "Complete specification for a multi-wave migration run.",
+        "properties": {
+          "blueprint": {
+            "$ref": "#/components/schemas/MigrationBlueprintConfig"
+          },
+          "max_files_per_wave": {
+            "default": 5,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Max Files Per Wave",
+            "type": "integer"
+          },
+          "migration_id": {
+            "title": "Migration Id",
+            "type": "string"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/ProviderRoutingConfig"
+          },
+          "strict_typecheck": {
+            "default": true,
+            "title": "Strict Typecheck",
+            "type": "boolean"
+          },
+          "target": {
+            "$ref": "#/components/schemas/TargetRepoSource"
+          }
+        },
+        "required": [
+          "migration_id",
+          "target",
+          "blueprint"
+        ],
+        "title": "MigrationSpec",
+        "type": "object"
+      },
+      "ModelPricing": {
+        "description": "Token pricing per 1 million tokens in USD.",
+        "properties": {
+          "cached_input_per_1m_usd": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Cached Input Per 1M Usd",
+            "type": "number"
+          },
+          "input_per_1m_usd": {
+            "minimum": 0.0,
+            "title": "Input Per 1M Usd",
+            "type": "number"
+          },
+          "output_per_1m_usd": {
+            "minimum": 0.0,
+            "title": "Output Per 1M Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input_per_1m_usd",
+          "output_per_1m_usd"
+        ],
+        "title": "ModelPricing",
+        "type": "object"
+      },
+      "ProviderAvailability": {
+        "description": "Public capability metadata for a configured LLM provider (never exposes secrets).",
+        "properties": {
+          "configured": {
+            "description": "True when server-side credentials or local endpoint are configured.",
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "default_coding_model": {
+            "title": "Default Coding Model",
+            "type": "string"
+          },
+          "default_fast_model": {
+            "title": "Default Fast Model",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_local": {
+            "description": "True for local Ollama (zero egress, $0.00 cost).",
+            "title": "Is Local",
+            "type": "boolean"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          },
+          "pricing_per_1m_tokens": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ModelPricing"
+            },
+            "title": "Pricing Per 1M Tokens",
+            "type": "object"
+          },
+          "prompt_caching_mode": {
+            "enum": [
+              "ollama_kv_prefix",
+              "anthropic_ephemeral_cache",
+              "openai_auto_prefix_cache",
+              "prefix_reuse"
+            ],
+            "title": "Prompt Caching Mode",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "ollama",
+              "anthropic",
+              "openai",
+              "openai_compatible"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "display_name",
+          "configured",
+          "is_local",
+          "default_fast_model",
+          "default_coding_model",
+          "prompt_caching_mode"
+        ],
+        "title": "ProviderAvailability",
+        "type": "object"
+      },
+      "ProviderRoutingConfig": {
+        "description": "Per-run hybrid Fast + Coding provider selection and budget/privacy controls.",
+        "properties": {
+          "allow_cloud_override_on_restricted": {
+            "default": false,
+            "description": "Explicit override allowing cloud providers on restricted clearance runs. Defaults to False (automatic local Ollama fallback).",
+            "title": "Allow Cloud Override On Restricted",
+            "type": "boolean"
+          },
+          "coding_model": {
+            "default": "qwen2.5-coder:14b",
+            "description": "Model identifier for the coding/reasoning tier.",
+            "title": "Coding Model",
+            "type": "string"
+          },
+          "coding_provider": {
+            "default": "ollama",
+            "description": "Provider used for multi-file code generation and migration synthesis.",
+            "enum": [
+              "ollama",
+              "anthropic",
+              "openai",
+              "openai_compatible"
+            ],
+            "title": "Coding Provider",
+            "type": "string"
+          },
+          "fast_model": {
+            "default": "qwen2.5:7b",
+            "description": "Model identifier for the fast tier.",
+            "title": "Fast Model",
+            "type": "string"
+          },
+          "fast_provider": {
+            "default": "ollama",
+            "description": "Provider used for fast classification, contextualization, and CRAG grading.",
+            "enum": [
+              "ollama",
+              "anthropic",
+              "openai",
+              "openai_compatible"
+            ],
+            "title": "Fast Provider",
+            "type": "string"
+          },
+          "max_run_budget_usd": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 5.0,
+            "description": "Optional USD spend cap for this migration run (None = unlimited).",
+            "title": "Max Run Budget Usd"
+          }
+        },
+        "title": "ProviderRoutingConfig",
+        "type": "object"
+      },
+      "ProvidersResponse": {
+        "description": "Response payload for GET /api/providers.",
+        "properties": {
+          "default_routing": {
+            "$ref": "#/components/schemas/ProviderRoutingConfig"
+          },
+          "embeddings_dimensions": {
+            "default": 768,
+            "title": "Embeddings Dimensions",
+            "type": "integer"
+          },
+          "embeddings_model": {
+            "default": "nomic-embed-text",
+            "title": "Embeddings Model",
+            "type": "string"
+          },
+          "ollama_profile": {
+            "default": "standard",
+            "enum": [
+              "default",
+              "standard",
+              "lite"
+            ],
+            "title": "Ollama Profile",
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderAvailability"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "restricted_clearance_blocks_cloud_by_default": {
+            "default": true,
+            "title": "Restricted Clearance Blocks Cloud By Default",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "providers",
+          "default_routing"
+        ],
+        "title": "ProvidersResponse",
+        "type": "object"
+      },
+      "ScenarioSummary": {
+        "description": "Metadata for one of the 10 seeded demo scenarios.",
+        "properties": {
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "default_clearance": {
+            "default": "internal",
+            "enum": [
+              "public",
+              "internal",
+              "restricted"
+            ],
+            "title": "Default Clearance",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "expected_waves": {
+            "minimum": 1.0,
+            "title": "Expected Waves",
+            "type": "integer"
+          },
+          "frontend_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrontendTargetOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "number": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Number",
+            "type": "integer"
+          },
+          "preset_id": {
+            "title": "Preset Id",
+            "type": "string"
+          },
+          "repo_root": {
+            "title": "Repo Root",
+            "type": "string"
+          },
+          "scenario_id": {
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "track": {
+            "enum": [
+              "in_place_upgrade",
+              "framework_modernization",
+              "custom"
+            ],
+            "title": "Track",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "number",
+          "title",
+          "description",
+          "track",
+          "preset_id",
+          "repo_root",
+          "branch",
+          "expected_waves"
+        ],
+        "title": "ScenarioSummary",
+        "type": "object"
+      },
+      "ScenariosResponse": {
+        "description": "Response payload for GET /api/scenarios.",
+        "properties": {
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSummary"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "title": "ScenariosResponse",
+        "type": "object"
+      },
+      "ScreenshotComparison": {
+        "description": "Advisory desktop/mobile visual comparison for Track B Frontend Modernization waves.",
+        "properties": {
+          "advisory_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advisory Notes"
+          },
+          "legacy_image_url": {
+            "title": "Legacy Image Url",
+            "type": "string"
+          },
+          "migrated_image_url": {
+            "title": "Migrated Image Url",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "viewport": {
+            "enum": [
+              "desktop",
+              "mobile"
+            ],
+            "title": "Viewport",
+            "type": "string"
+          },
+          "visual_diff_score": {
+            "description": "Normalized advisory visual diff score (0.0 = identical, 1.0 = distinct).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Visual Diff Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "viewport",
+          "route",
+          "legacy_image_url",
+          "migrated_image_url",
+          "visual_diff_score"
+        ],
+        "title": "ScreenshotComparison",
+        "type": "object"
+      },
+      "SharedHtmlFragment": {
+        "description": "Repeated structural HTML fragment deduplicated across pages for Wave 3 component reuse.",
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "fragment_id": {
+            "title": "Fragment Id",
+            "type": "string"
+          },
+          "occurrence_count": {
+            "minimum": 2.0,
+            "title": "Occurrence Count",
+            "type": "integer"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fragment_id",
+          "tag",
+          "occurrence_count"
+        ],
+        "title": "SharedHtmlFragment",
+        "type": "object"
+      },
+      "TargetRepoSource": {
+        "description": "Flexible target repository selector (Bundled Demo, Local Path, or Git URL).",
+        "properties": {
+          "base_ref": {
+            "default": "HEAD",
+            "description": "Git branch, tag, or commit ref.",
+            "title": "Base Ref",
+            "type": "string"
+          },
+          "git_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Remote Git clone URL (cloned locally only; never auto-pushed).",
+            "title": "Git Url"
+          },
+          "local_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Local filesystem directory or Git repository path.",
+            "title": "Local Path"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Demo scenario identifier, e.g. scenario/01-pydantic-v1-to-v2.",
+            "title": "Scenario Id"
+          },
+          "source_type": {
+            "default": "demo_scenario",
+            "enum": [
+              "demo_scenario",
+              "local_path",
+              "git_url"
+            ],
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "title": "TargetRepoSource",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WaveApprovalDecision": {
+        "description": "Engineer HITL decision submitted for an awaiting wave.",
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "revise",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "reviewer_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Notes"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "WaveApprovalDecision",
+        "type": "object"
+      },
+      "WaveDecisionResponse": {
+        "description": "Response returned after applying a HITL approve/revise/reject decision.",
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "revise",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "idempotent_replay": {
+            "default": false,
+            "title": "Idempotent Replay",
+            "type": "boolean"
+          },
+          "migration_id": {
+            "title": "Migration Id",
+            "type": "string"
+          },
+          "run": {
+            "$ref": "#/components/schemas/MigrationRunResponse"
+          },
+          "wave_index": {
+            "title": "Wave Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "migration_id",
+          "wave_index",
+          "action",
+          "run"
+        ],
+        "title": "WaveDecisionResponse",
+        "type": "object"
+      },
+      "WaveVerificationResult": {
+        "description": "Deterministic mechanical verification result produced inside the offline sandbox.",
+        "properties": {
+          "attempt_count": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Attempt Count",
+            "type": "integer"
+          },
+          "baseline_checked": {
+            "title": "Baseline Checked",
+            "type": "boolean"
+          },
+          "degraded_mode": {
+            "default": false,
+            "title": "Degraded Mode",
+            "type": "boolean"
+          },
+          "failure_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failure Reasons",
+            "type": "array"
+          },
+          "git_diff": {
+            "default": "",
+            "title": "Git Diff",
+            "type": "string"
+          },
+          "no_new_suppressions": {
+            "default": true,
+            "title": "No New Suppressions",
+            "type": "boolean"
+          },
+          "remaining_ast_violations": {
+            "minimum": 0.0,
+            "title": "Remaining Ast Violations",
+            "type": "integer"
+          },
+          "screenshot_pairs": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenshotComparison"
+            },
+            "title": "Screenshot Pairs",
+            "type": "array"
+          },
+          "static_checks_passed": {
+            "title": "Static Checks Passed",
+            "type": "boolean"
+          },
+          "tests_passed": {
+            "title": "Tests Passed",
+            "type": "boolean"
+          },
+          "track": {
+            "enum": [
+              "in_place_upgrade",
+              "framework_modernization",
+              "custom"
+            ],
+            "title": "Track",
+            "type": "string"
+          },
+          "wave_cost_usd": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Wave Cost Usd",
+            "type": "number"
+          },
+          "wave_index": {
+            "minimum": 1.0,
+            "title": "Wave Index",
+            "type": "integer"
+          },
+          "zero_console_errors": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zero Console Errors"
+          }
+        },
+        "required": [
+          "wave_index",
+          "track",
+          "baseline_checked",
+          "remaining_ast_violations",
+          "static_checks_passed",
+          "tests_passed"
+        ],
+        "title": "WaveVerificationResult",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Autonomous Multi-Track Codebase Migration Studio \u2014 Multi-Provider LLM Router, Hybrid RLS RAG, FalkorDB Bi-Temporal GraphRAG, LangGraph v1 Multi-Wave HITL Engine, AG-UI SSE Streaming, and A2A Protocol.",
+    "title": "MigrateForge API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/agent-card.json": {
+      "get": {
+        "description": "A2A AgentCard discovery document.",
+        "operationId": "agent_card__well_known_agent_card_json_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Agent Card",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/a2a/tasks": {
+      "post": {
+        "description": "Create an external A2A task that triggers a MigrateForge multi-wave migration.",
+        "operationId": "create_a2a_task_api_a2a_tasks_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/A2ATaskCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/A2ATaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create A2A Task",
+        "tags": [
+          "a2a"
+        ]
+      }
+    },
+    "/api/a2a/tasks/{task_id}": {
+      "get": {
+        "description": "Retrieve live status and wave artifacts for an A2A task.",
+        "operationId": "get_a2a_task_api_a2a_tasks__task_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/A2ATaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get A2A Task",
+        "tags": [
+          "a2a"
+        ]
+      }
+    },
+    "/api/docs/upload": {
+      "post": {
+        "description": "Upload a custom migration guide (multipart file OR application/json) into Hybrid RAG.",
+        "operationId": "upload_custom_doc_api_docs_upload_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_custom_doc_api_docs_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomDocUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Custom Doc",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/api/migrations": {
+      "get": {
+        "description": "List migration runs accessible to the current tenant & clearance.",
+        "operationId": "list_migrations_api_migrations_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Migrations",
+        "tags": [
+          "migrations"
+        ]
+      },
+      "post": {
+        "description": "Create and launch a multi-wave migration run up to its first HITL checkpoint.",
+        "operationId": "create_migration_api_migrations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MigrationCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Migration",
+        "tags": [
+          "migrations"
+        ]
+      }
+    },
+    "/api/migrations/{migration_id}": {
+      "get": {
+        "description": "Fetch a single migration run snapshot.",
+        "operationId": "get_migration_api_migrations__migration_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "migration_id",
+            "required": true,
+            "schema": {
+              "title": "Migration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Migration",
+        "tags": [
+          "migrations"
+        ]
+      }
+    },
+    "/api/migrations/{migration_id}/artifacts/{artifact_path}": {
+      "get": {
+        "description": "Serve Playwright screenshots and wave artifacts safely (blocks path traversal).",
+        "operationId": "get_migration_artifact_api_migrations__migration_id__artifacts__artifact_path__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "migration_id",
+            "required": true,
+            "schema": {
+              "title": "Migration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "artifact_path",
+            "required": true,
+            "schema": {
+              "title": "Artifact Path",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Migration Artifact",
+        "tags": [
+          "migrations"
+        ]
+      }
+    },
+    "/api/migrations/{migration_id}/stream": {
+      "get": {
+        "description": "Stream AG-UI protocol events over Server-Sent Events (SSE).",
+        "operationId": "stream_migration_events_api_migrations__migration_id__stream_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "migration_id",
+            "required": true,
+            "schema": {
+              "title": "Migration Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "If true, keeps SSE stream open for future live events until terminal event.",
+            "in": "query",
+            "name": "follow",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "If true, keeps SSE stream open for future live events until terminal event.",
+              "title": "Follow",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Migration Events",
+        "tags": [
+          "migrations"
+        ]
+      }
+    },
+    "/api/migrations/{migration_id}/waves/{wave_index}/decision": {
+      "post": {
+        "description": "Apply an engineer HITL approve/revise/reject decision with Idempotency-Key protection.",
+        "operationId": "submit_wave_decision_api_migrations__migration_id__waves__wave_index__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "migration_id",
+            "required": true,
+            "schema": {
+              "title": "Migration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wave_index",
+            "required": true,
+            "schema": {
+              "title": "Wave Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-tenant-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-clearance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clearance"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-migrateforge-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Migrateforge-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaveApprovalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaveDecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Wave Decision",
+        "tags": [
+          "migrations"
+        ]
+      }
+    },
+    "/api/providers": {
+      "get": {
+        "description": "Return configured LLM provider capabilities, models, and USD pricing.\n\nNEVER exposes raw API keys or secrets.",
+        "operationId": "list_providers_api_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvidersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Providers",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "description": "Return all 10 seeded demo scenarios (7 Python/Security + 3 Web Modernization).",
+        "operationId": "list_scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Scenarios",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "description": "Liveness probe.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Healthz Healthz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthz",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/metrics": {
+      "get": {
+        "description": "Prometheus scrape endpoint exposing migration, LLM cost, sandbox, and security metrics.",
+        "operationId": "prometheus_metrics_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Prometheus Metrics",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "description": "Readiness probe verifying database, knowledge base, and orchestrator state.",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Readyz Readyz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readyz",
+        "tags": [
+          "system"
+        ]
+      }
+    }
+  }
+}

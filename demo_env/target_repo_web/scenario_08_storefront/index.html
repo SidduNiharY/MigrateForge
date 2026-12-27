@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeMart — Storefront</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">ForgeMart</a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart (<span id="cart-count" data-testid="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Modern Developer Gear</h1>
+      <p>Legacy multi-page HTML/CSS/JS storefront ready for React + Vite + Tailwind modernization.</p>
+      <a class="btn-primary" href="products.html" data-testid="browse-products">Browse Products</a>
+    </section>
+
+    <section class="featured">
+      <h2>Featured Items</h2>
+      <div id="featured-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 ForgeMart Demo</p>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

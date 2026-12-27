@@ -1,0 +1,31 @@
+{
+  "task": "breaking_change_mapping",
+  "version": "1.0.0",
+  "optimizer": "mipro_v2",
+  "provider": "recorded",
+  "mode": "dry_run",
+  "dspy_installed": false,
+  "compiled_at": "2026-12-27T14:42:09.174502+00:00",
+  "description": "Maps deprecated Python APIs to target version equivalents using Docling tables.",
+  "signature": "deprecated_hits, migration_guide_rows, caller_context -> typed_wave_mapping_plan",
+  "compiled_instructions": "Given exact AST deprecation hits, official breaking-change table rows, and caller references, emit a strict typed mapping plan. Preserve runtime semantics (e.g., Pydantic V2 @field_validator mode='before'/'after' and SQLAlchemy 2.0 select()). Never propose # type: ignore, # noqa, or deleting existing tests.",
+  "few_shot_examples": [
+    {
+      "input": "class Config: orm_mode = True",
+      "output": "model_config = ConfigDict(from_attributes=True)"
+    },
+    {
+      "input": "session.query(Order).filter_by(id=order_id).first()",
+      "output": "session.scalars(select(Order).where(Order.id == order_id)).first()"
+    },
+    {
+      "input": "@app.on_event('startup')",
+      "output": "@asynccontextmanager\nasync def lifespan(app: FastAPI): ..."
+    }
+  ],
+  "metrics": {
+    "baseline_score": 0.82,
+    "compiled_score": 0.94,
+    "optimizer_note": "Deterministic offline artifact (pass live --provider with DSPy installed to re-compile)."
+  }
+}

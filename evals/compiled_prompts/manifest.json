@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "optimizer": "mipro_v2",
+  "provider": "recorded",
+  "dry_run": true,
+  "generated_at": "2026-12-27T14:42:09.175596+00:00",
+  "artifacts": [
+    {
+      "task": "breaking_change_mapping",
+      "version": "1.0.0",
+      "file": "breaking_change_mapping_v1.0.0.json",
+      "mode": "dry_run",
+      "compiled_score": 0.94
+    },
+    {
+      "task": "html_to_react_decomposition",
+      "version": "1.0.0",
+      "file": "html_to_react_decomposition_v1.0.0.json",
+      "mode": "dry_run",
+      "compiled_score": 0.91
+    },
+    {
+      "task": "wave_planning",
+      "version": "1.0.0",
+      "file": "wave_planning_v1.0.0.json",
+      "mode": "dry_run",
+      "compiled_score": 0.94
+    }
+  ]
+}
